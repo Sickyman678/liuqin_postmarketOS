@@ -1,0 +1,25 @@
+This file is a placeholder.
+
+The real kernel config lives beside the APKBUILD as:
+
+    config-xiaomi-liuqin.aarch64
+
+Generate it like this:
+
+  1. Start from the vendor defconfig in the sm8450 tree, e.g.
+       kernel/xiaomi/sm8450/arch/arm64/configs/  (gki / vendor / liuqin defconfig)
+     Produce a full .config with:
+       make ARCH=arm64 <that>_defconfig
+     and copy the resulting .config here as config-xiaomi-liuqin.aarch64
+
+  2. Add the postmarketOS-required options and check them:
+       pmbootstrap kconfig check xiaomi-liuqin
+     Must-haves that Android defconfigs usually lack:
+       CONFIG_DEVTMPFS, CONFIG_CGROUPS, CONFIG_VT, framebuffer/DRM console,
+       CONFIG_DRM + msm KMS built-in enough to bring up /dev/dri/card0,
+       user/pid/ipc namespaces, CONFIG_SYSVIPC, EXT4, and the pmOS check set.
+
+  3. `pmbootstrap kconfig edit xiaomi-liuqin` to fix anything the check flags.
+
+Once generated, delete this .TODO file and run:
+       pmbootstrap checksum linux-xiaomi-liuqin

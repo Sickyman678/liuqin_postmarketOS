@@ -1,0 +1,64 @@
+# Reference: <https://postmarketos.org/vendorkernel>
+# Kernel config based on: arch/arm64/configs/<liuqin>_defconfig  (see below)
+#
+# WIP downstream kernel package for the Xiaomi Pad 6 Pro (liuqin).
+# Source = the SM8450 5.10 vendor GKI tree from the LineageOS build
+# (kernel/xiaomi/sm8450). Before this builds you must:
+#   1. Push that kernel tree to GitHub (e.g. Sickyman678/kernel_xiaomi_sm8450),
+#      then set _repository/_commit below to a pinned commit.
+#   2. Generate config-xiaomi-liuqin.aarch64 from the vendor defconfig and run
+#      `pmbootstrap kconfig check xiaomi-liuqin` until it passes (DEVTMPFS,
+#      CGROUPS, namespaces, DRM/KMS, VT, etc.).
+maintainer="Sickyman678 <spammail678xxxxx@gmail.com>"
+pkgname=linux-xiaomi-liuqin
+pkgver=5.10
+pkgrel=0
+pkgdesc="Xiaomi Pad 6 Pro (SM8475) vendor kernel fork"
+arch="aarch64"
+_carch="arm64"
+_flavor="xiaomi-liuqin"
+url="https://kernel.org"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps pmb:cross-native"
+makedepends="
+	bash
+	bc
+	bison
+	devicepkg-dev
+	findutils
+	flex
+	openssl-dev
+	perl
+	linux-headers
+	xz
+"
+
+# Source — TODO: point at a pushed mirror of kernel/xiaomi/sm8450 and pin a commit
+_repository="kernel_xiaomi_sm8450"
+_commit="0000000000000000000000000000000000000000"
+_config="config-$_flavor.$arch"
+source="
+	$pkgname-$_commit.tar.gz::https://github.com/Sickyman678/$_repository/archive/$_commit.tar.gz
+	$_config
+"
+builddir="$srcdir/$_repository-$_commit"
+_outdir="out"
+
+prepare() {
+	default_prepare
+	REPLACE_GCCH=0
+	. downstreamkernel_prepare
+}
+
+build() {
+	unset LDFLAGS
+	make O="$_outdir" ARCH="$_carch" CC="${CC:-gcc}" \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-postmarketOS"
+}
+
+package() {
+	downstreamkernel_package "$builddir" "$pkgdir" "$_carch" \
+		"$_flavor" "$_outdir"
+}
+
+sha512sums=""

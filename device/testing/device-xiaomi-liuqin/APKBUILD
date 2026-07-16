@@ -1,0 +1,42 @@
+# Reference: <https://postmarketos.org/devicepkg>
+# WIP downstream port for the Xiaomi Pad 6 Pro (liuqin).
+maintainer="Sickyman678 <spammail678xxxxx@gmail.com>"
+pkgname=device-xiaomi-liuqin
+pkgdesc="Xiaomi Pad 6 Pro"
+pkgver=0
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	linux-xiaomi-liuqin
+	mkbootimg
+	postmarketos-base
+	soc-qcom
+"
+makedepends="devicepkg-dev"
+source="
+	deviceinfo
+	kernel-cmdline.conf
+	modules-initfs
+"
+subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+nonfree_firmware() {
+	pkgdesc="Adreno GPU, WiFi/BT and modem/DSP firmware"
+	# TODO: create firmware-xiaomi-liuqin from the device's vendor blobs
+	depends=""
+	mkdir "$subpkgdir"
+}
+
+# sha512sums populated by `pmbootstrap checksum device-xiaomi-liuqin`
+sha512sums=""

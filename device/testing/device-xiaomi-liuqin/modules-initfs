@@ -1,0 +1,7 @@
+# Kernel modules loaded in the initramfs (needed before the rootfs mounts).
+# WIP: the sm8450 vendor kernel is heavily modular — display, touch, and the
+# UFS/phy stack are .ko's. Fill this in from the LineageOS vendor_ramdisk
+# modules.load once the kernel package builds. Likely candidates:
+#   - display: msm_drm / sde / dsi panel modules (the m81 dual-DSI+DSC panel)
+#   - touch: the goodix/focaltech touch driver
+#   - phy/ufs bits if not built-in
